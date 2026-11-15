@@ -1,7 +1,8 @@
 CC = gcc
-CFLAGS = -Wall -Wextra -Wpedantic -g -lncurses
+CFLAGS = -Wall -Wextra -Wpedantic -g
+LDFLAFS = -lncurses
 
-SRC = $(wildcard src/*.c)
+SRC = $(wildcard src/main.c)
 OUT = timer
 
 $(OUT): $(SRC)
