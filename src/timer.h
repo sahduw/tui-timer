@@ -1,8 +1,27 @@
-#ifndef TUI_TIMER_H
-#define TUI_TIMER_H
+// timer.c:
+// 1. calculate remaining time
+// 2. handle pauses
 
-int parseInput(char* str, long *result);
-WINDOW* create_win(int h, int w, int y, int x);
-int fallback(long m, long s);
+#ifndef TIMER_H
+#define TIMER_H
+
+#include <time.h>
+
+typedef enum{
+	TIMER_FINISHED,
+	TIMER_RUNNING,
+	TIMER_PAUSED
+} TimerState;
+
+typedef struct{
+	long duration;		   // duration in seconds
+	TimerState state;
+	struct timespec start; // for clock_gettime function
+} Timer;
+
+void init_timer(Timer *timer, long minutes);
+long timer_remaining(const Timer *timer);
+void timer_finish(Timer *timer);
+void timer_pause(Timer *timer);
 
 #endif
