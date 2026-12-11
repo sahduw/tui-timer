@@ -20,8 +20,13 @@ typedef struct{
 } Timer;
 
 void init_timer(Timer *timer, long minutes);
+
 long timer_remaining(const Timer *timer);
-void timer_finish(Timer *timer);
-void timer_pause(Timer *timer);
+
+void timer_update(Timer *timer, long *remaining);
+
+// void timer_pause(Timer *timer);
+//
+// void timer_resume(Timer *timer);
 
 #endif

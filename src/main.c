@@ -3,6 +3,7 @@
 #include <unistd.h>
 #include "timer.h"
 #include "args.h"
+#include "tui.h"
 
 int main(int argc, char *argv[]){
 	if(argc != 2){
@@ -11,8 +12,7 @@ int main(int argc, char *argv[]){
 	}
 
 	Timer timer;
-	long duration;
-
+	long duration, remaining;
 	ParseStatus status = parse_input(argv[1], &duration);
 	if(status != PARSE_SUCCESS){
 		fprintf(stderr, "Error: %s\n", status_to_string(status));
@@ -20,27 +20,24 @@ int main(int argc, char *argv[]){
 	}
 
 	init_timer(&timer, duration);
-	printf("Timer Duration: %lds\n", timer.duration);
-	
-	long remaining;
-	while(1){
-		remaining = timer_remaining(&timer);
-		if(remaining == 0){
-			timer_finish(&timer);
-		}
 
-		long minutes = remaining / 60;
-		long seconds = remaining % 60;
-		printf("Remaining: %02ld:%02ld\r", minutes, seconds);
-		fflush(stdout);
-		
-		if(timer.state == TIMER_FINISHED){
-			break;
-		}
-
-		usleep(100000);
+	Tui tui;
+	if((tui_init(&tui)) == TUI_FAILURE){
+		fprintf(stderr, "Screen is too small for window creation.\n");
 	}
-	printf("\nTime's up!\a\n");
+	// tui_draw(&tui);
+
+	// while(timer.state == TIMER_RUNNING){
+	// 	timer_update(&timer, &remaining);
+	// 	long minutes = remaining / 60;
+	// 	long seconds = remaining % 60;
+	//
+	// 	printf("Remaining: %02ld:%02ld\r", minutes, seconds);
+	// 	fflush(stdout);
+	//
+	// 	usleep(100000);
+	// }
+	// printf("\nTime's up!\a\n");
 
 	return EXIT_SUCCESS;
 }

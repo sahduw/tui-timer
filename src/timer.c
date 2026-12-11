@@ -1,8 +1,6 @@
 #include "timer.h"
 #include <time.h>
 
-enum { NS_PER_SECOND = 1000000000 };
-
 void init_timer(Timer *timer, long minutes){
 	timer->duration = minutes * 60;
 	clock_gettime(CLOCK_MONOTONIC, &timer->start);
@@ -28,6 +26,14 @@ long timer_remaining(const Timer *timer){
 	return remaining;
 }
 
-void timer_finish(Timer *timer){
+static void timer_finish(Timer *timer){
 	timer->state = TIMER_FINISHED;
+}
+
+void timer_update(Timer *timer, long *remaining){
+	*remaining = timer_remaining(timer);
+
+	if(*remaining == 0){
+		timer_finish(timer);
+	}
 }
