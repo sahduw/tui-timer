@@ -16,9 +16,18 @@ typedef enum{
 	TUI_FAILURE
 } Tui_Status;
 
+typedef enum{
+	TUI_QUIT,
+	TUI_WIN_RESIZE,
+	TUI_PAUSE,
+	TUI_NONE
+} Tui_Key;
+
 int tui_init(Tui *tui);
 
-void tui_draw(Tui *tui);
+int tui_get_key(Tui *tui);
+
+void tui_draw(Tui *tui, long minutes, long seconds);
 
 void tui_clean(Tui *tui);
 

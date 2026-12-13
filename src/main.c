@@ -24,20 +24,46 @@ int main(int argc, char *argv[]){
 	Tui tui;
 	if((tui_init(&tui)) == TUI_FAILURE){
 		fprintf(stderr, "Screen is too small for window creation.\n");
-	}
-	// tui_draw(&tui);
 
-	// while(timer.state == TIMER_RUNNING){
-	// 	timer_update(&timer, &remaining);
-	// 	long minutes = remaining / 60;
-	// 	long seconds = remaining % 60;
-	//
-	// 	printf("Remaining: %02ld:%02ld\r", minutes, seconds);
-	// 	fflush(stdout);
-	//
-	// 	usleep(100000);
-	// }
-	// printf("\nTime's up!\a\n");
+		// no pause cuz im lazy to make :)
+		printf("Fall-back mode enabled.\n");
+		while(timer.state == TIMER_RUNNING){
+			timer_update(&timer, &remaining);
+			long minutes = remaining / 60;
+			long seconds = remaining % 60;
+
+			printf("Remaining: %02ld:%02ld\r", minutes, seconds);
+			fflush(stdout);
+
+			usleep(100000);
+		}
+		printf("\nTime's up!\a\n");
+
+		return EXIT_SUCCESS;
+	}
+
+	while(timer.state == TIMER_RUNNING){
+		int key;
+
+		timer_update(&timer, &remaining);
+		long minutes = remaining / 60;
+		long seconds = remaining % 60;
+
+		tui_draw(&tui, minutes, seconds);
+
+		key = tui_get_key(&tui);
+		switch(key){
+			case TUI_QUIT:
+				timer_finish(&timer);
+				break;
+			// pause
+			// resize
+			case TUI_NONE:
+				continue;
+		}
+	}
+	tui_clean(&tui);
+
 
 	return EXIT_SUCCESS;
 }

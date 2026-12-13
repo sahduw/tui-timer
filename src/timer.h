@@ -25,6 +25,8 @@ long timer_remaining(const Timer *timer);
 
 void timer_update(Timer *timer, long *remaining);
 
+void timer_finish(Timer *timer);
+
 // void timer_pause(Timer *timer);
 //
 // void timer_resume(Timer *timer);

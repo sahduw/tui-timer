@@ -26,7 +26,7 @@ long timer_remaining(const Timer *timer){
 	return remaining;
 }
 
-static void timer_finish(Timer *timer){
+void timer_finish(Timer *timer){
 	timer->state = TIMER_FINISHED;
 }
 
