@@ -25,7 +25,7 @@ int main(int argc, char *argv[]){
 	if((tui_init(&tui)) == TUI_FAILURE){
 		fprintf(stderr, "Screen is too small for window creation.\n");
 
-		// no pause cuz im lazy to make :)
+		// no pause for fallback cuz idk how to make :)
 		printf("Fall-back mode enabled.\n");
 		while(timer.state == TIMER_RUNNING){
 			timer_update(&timer, &remaining);
@@ -57,13 +57,17 @@ int main(int argc, char *argv[]){
 				timer_finish(&timer);
 				break;
 			// pause
-			// resize
+			case TUI_WIN_RESIZE:
+				tui_resize(&tui);
+				break;
 			case TUI_NONE:
 				continue;
 		}
 	}
 	tui_clean(&tui);
-
+	if(remaining == 0){
+		printf("Time's up!\a\n");
+	}
 
 	return EXIT_SUCCESS;
 }

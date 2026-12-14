@@ -11,15 +11,26 @@ static WINDOW* create_win(Tui *tui){
 	if(win == NULL){
 		return NULL;
 	}
+	
 	box(win, 0, 0);
+
+	keypad(win, TRUE);
+	wtimeout(win, 100);
 
 	return win;
 }
 
-int tui_get_key(Tui *tui){
+static void calc_center(Tui *tui){
+	int y, x;
+	getmaxyx(stdscr, y, x);
+	tui->pos_y = (y - WIN_HEIGHT) / 2;
+	tui->pos_x = (x - WIN_WIDTH) / 2;
+}
 
+int tui_get_key(Tui *tui){
 	int ch;
-	ch = wgetch(tui->win);
+	if(tui->win == NULL) ch = getch();
+	else				 ch = wgetch(tui->win);
 	switch(ch){
 		case 'q':
 			return TUI_QUIT;
@@ -32,6 +43,20 @@ int tui_get_key(Tui *tui){
 	}
 }
 
+int tui_resize(Tui *tui){
+	clear();
+	calc_center(tui);
+
+	delwin(tui->win);
+	tui->win = create_win(tui);
+
+	if(tui->win == NULL){
+		return TUI_FAILURE;
+	}
+
+	return TUI_SUCCESS;
+}
+
 int tui_init(Tui *tui){
 	initscr();
 	cbreak();
@@ -42,38 +67,42 @@ int tui_init(Tui *tui){
 	tui->height = WIN_HEIGHT;
 	tui->width = WIN_WIDTH;
 
-	int y, x;
-	getmaxyx(stdscr, y, x);
+	calc_center(tui);
 
-	tui->pos_y = (y - WIN_HEIGHT) / 2;
-	tui->pos_x = (x - WIN_WIDTH) / 2;
 	tui->win = create_win(tui);
 	if(tui->win == NULL){
 		endwin();
 		return TUI_FAILURE;
 	}
 
-	wtimeout(tui->win, 100);
-	keypad(tui->win, TRUE);
-
 	return TUI_SUCCESS;
 }
 
 void tui_draw(Tui *tui, long minutes, long seconds){
+	if(tui->win == NULL){
+		mvwprintw(stdscr, 0, 0, "Screen too small. Resize the terminal window.");
+		wrefresh(stdscr);
+		
+		return;
+	}
+
+	erase();
 	werase(tui->win);
 
 	char buffer[16];
+	snprintf(buffer, sizeof(buffer), "%02ld:%02ld", minutes, seconds);
+	int display_len = (int)strlen(buffer);
 
 	box(tui->win, 0, 0);
 	int y, x;
-	char *quit_msg = "Press 'q' to quit";
-	int msg_len = (int)strlen(quit_msg);
+	char *hint_msg = "Press 'q' to quit, 'space' to pause.";
+	int msg_len = (int)strlen(hint_msg);
 	getmaxyx(stdscr, y, x);
 
-	mvwprintw(stdscr, y-1, (x-msg_len)/2, "%s", quit_msg);
+	mvwprintw(stdscr, y-1, (x-msg_len)/2, "%s", hint_msg);
 	mvwprintw(tui->win, 0, 2, "Timer");
-	mvwprintw(tui->win, WIN_HEIGHT/2, WIN_WIDTH/2,
-		   "%02ld:%02ld", minutes, seconds);
+	mvwprintw(tui->win, tui->height/2, (tui->width-display_len)/2,
+		   "%s", buffer);
 
 	wnoutrefresh(stdscr);
 	wnoutrefresh(tui->win);
