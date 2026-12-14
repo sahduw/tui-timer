@@ -1,5 +1,5 @@
 CC = gcc
-CFLAGS = -Wall -Wextra -Wpedantic -g
+CFLAGS = -O2 -s
 LDFLAGS = -lncurses
 
 SRC = $(wildcard src/*.c)

@@ -27,6 +27,10 @@ static void calc_center(Tui *tui){
 	tui->pos_x = (x - WIN_WIDTH) / 2;
 }
 
+static void toggle_flag(Tui *tui){
+	tui->flag = !tui->flag;
+}
+
 int tui_get_key(Tui *tui){
 	int ch;
 	if(tui->win == NULL) ch = getch();
@@ -35,6 +39,7 @@ int tui_get_key(Tui *tui){
 		case 'q':
 			return TUI_QUIT;
 		case ' ':
+			toggle_flag(tui);
 			return TUI_PAUSE;
 		case KEY_RESIZE:
 			return TUI_WIN_RESIZE;
@@ -63,6 +68,7 @@ int tui_init(Tui *tui){
 	keypad(stdscr, TRUE);
 	noecho();
 	timeout(100);
+	tui->flag = 0;
 
 	tui->height = WIN_HEIGHT;
 	tui->width = WIN_WIDTH;
@@ -89,18 +95,25 @@ void tui_draw(Tui *tui, long minutes, long seconds){
 	erase();
 	werase(tui->win);
 
+	char *hint_msg = "[space] pause/resume	[q] quit";
+	int msg_len = (int)strlen(hint_msg);
+
+	// cast timer display into str to get length
 	char buffer[16];
 	snprintf(buffer, sizeof(buffer), "%02ld:%02ld", minutes, seconds);
 	int display_len = (int)strlen(buffer);
 
 	box(tui->win, 0, 0);
 	int y, x;
-	char *hint_msg = "Press 'q' to quit, 'space' to pause.";
-	int msg_len = (int)strlen(hint_msg);
 	getmaxyx(stdscr, y, x);
 
+	// if flag is 1 (paused)
+	if(tui->flag >= 1){
+		mvwprintw(tui->win, 0, 2, "Timer (Paused)");
+	} else{
+		mvwprintw(tui->win, 0, 2, "Timer");
+	}
 	mvwprintw(stdscr, y-1, (x-msg_len)/2, "%s", hint_msg);
-	mvwprintw(tui->win, 0, 2, "Timer");
 	mvwprintw(tui->win, tui->height/2, (tui->width-display_len)/2,
 		   "%s", buffer);
 

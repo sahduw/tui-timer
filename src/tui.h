@@ -4,6 +4,7 @@
 #include <ncurses.h>
 
 typedef struct{
+	int flag;	// 1 for paused, 0 for running
 	WINDOW* win;
 	int height;
 	int width;

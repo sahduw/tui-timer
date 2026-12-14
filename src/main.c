@@ -42,7 +42,7 @@ int main(int argc, char *argv[]){
 		return EXIT_SUCCESS;
 	}
 
-	while(timer.state == TIMER_RUNNING){
+	while(timer.state != TIMER_FINISHED){
 		int key;
 
 		timer_update(&timer, &remaining);
@@ -56,7 +56,13 @@ int main(int argc, char *argv[]){
 			case TUI_QUIT:
 				timer_finish(&timer);
 				break;
-			// pause
+			case TUI_PAUSE:
+				if(timer.state == TIMER_RUNNING){
+					timer_pause(&timer, remaining);
+				} else{
+					timer_resume(&timer);
+				}
+				break;
 			case TUI_WIN_RESIZE:
 				tui_resize(&tui);
 				break;

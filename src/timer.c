@@ -18,7 +18,12 @@ long timer_remaining(const Timer *timer){
 		elapsed_sec--;
 	}
 
-	long remaining = timer->duration - (long)elapsed_sec;
+	long remaining;
+	if(timer->state == TIMER_PAUSED){
+		return timer->pause;
+	} else{
+		remaining = timer->duration - (long)elapsed_sec;
+	}
 
 	if(remaining < 0){
 		remaining = 0;
@@ -36,4 +41,15 @@ void timer_update(Timer *timer, long *remaining){
 	if(*remaining == 0){
 		timer_finish(timer);
 	}
+}
+
+void timer_pause(Timer *timer, long remaining){
+	timer->pause = remaining;
+	timer->state = TIMER_PAUSED;
+}
+
+void timer_resume(Timer *timer){
+	timer->duration = timer->pause;
+	clock_gettime(CLOCK_MONOTONIC, &timer->start);
+	timer->state = TIMER_RUNNING;
 }
