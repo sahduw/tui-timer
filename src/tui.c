@@ -52,7 +52,9 @@ int tui_resize(Tui *tui){
 	clear();
 	calc_center(tui);
 
-	delwin(tui->win);
+	if(tui->win != NULL){
+		delwin(tui->win);
+	}
 	tui->win = create_win(tui);
 
 	if(tui->win == NULL){
@@ -84,7 +86,7 @@ int tui_init(Tui *tui){
 	return TUI_SUCCESS;
 }
 
-void tui_draw(Tui *tui, long minutes, long seconds){
+void tui_draw(Tui *tui, long hours, long minutes, long seconds){
 	if(tui->win == NULL){
 		mvwprintw(stdscr, 0, 0, "Screen too small. Resize the terminal window.");
 		wrefresh(stdscr);
@@ -99,8 +101,11 @@ void tui_draw(Tui *tui, long minutes, long seconds){
 	int msg_len = (int)strlen(hint_msg);
 
 	// cast timer display into str to get length
-	char buffer[16];
-	snprintf(buffer, sizeof(buffer), "%02ld:%02ld", minutes, seconds);
+	char buffer[32];
+	if(hours >= 1)
+		snprintf(buffer, sizeof(buffer), "%02ld:%02ld:%02ld", hours, minutes, seconds);
+	else
+		snprintf(buffer, sizeof(buffer), "%02ld:%02ld", minutes, seconds);
 	int display_len = (int)strlen(buffer);
 
 	box(tui->win, 0, 0);
@@ -109,9 +114,9 @@ void tui_draw(Tui *tui, long minutes, long seconds){
 
 	// if flag is 1 (paused)
 	if(tui->flag >= 1){
-		mvwprintw(tui->win, 0, 2, "Timer (Paused)");
+		mvwprintw(tui->win, 0, 2, "| Timer (Paused) |");
 	} else{
-		mvwprintw(tui->win, 0, 2, "Timer");
+		mvwprintw(tui->win, 0, 2, "| Timer |");
 	}
 	mvwprintw(stdscr, y-1, (x-msg_len)/2, "%s", hint_msg);
 	mvwprintw(tui->win, tui->height/2, (tui->width-display_len)/2,
@@ -124,6 +129,8 @@ void tui_draw(Tui *tui, long minutes, long seconds){
 }
 
 void tui_clean(Tui *tui){
-	delwin(tui->win);
+	if(tui->win != NULL){
+		delwin(tui->win);
+	}
 	endwin();
 }

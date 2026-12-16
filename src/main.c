@@ -29,10 +29,11 @@ int main(int argc, char *argv[]){
 		printf("Fall-back mode enabled.\n");
 		while(timer.state == TIMER_RUNNING){
 			timer_update(&timer, &remaining);
-			long minutes = remaining / 60;
+			long hours = remaining / 3600;
+			long minutes = (remaining % 3600) / 60;
 			long seconds = remaining % 60;
 
-			printf("Remaining: %02ld:%02ld\r", minutes, seconds);
+			printf("Remaining: %02ld:%02ld:%02ld\r", hours, minutes, seconds);
 			fflush(stdout);
 
 			usleep(100000);
@@ -46,10 +47,11 @@ int main(int argc, char *argv[]){
 		int key;
 
 		timer_update(&timer, &remaining);
-		long minutes = remaining / 60;
+		long hours = remaining / 3600;
+		long minutes = (remaining % 3600) / 60;
 		long seconds = remaining % 60;
 
-		tui_draw(&tui, minutes, seconds);
+		tui_draw(&tui, hours, minutes, seconds);
 
 		key = tui_get_key(&tui);
 		switch(key){

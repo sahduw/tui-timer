@@ -30,7 +30,7 @@ int tui_get_key(Tui *tui);
 
 int tui_resize(Tui *tui);
 
-void tui_draw(Tui *tui, long minutes, long seconds);
+void tui_draw(Tui *tui, long hours, long minutes, long seconds);
 
 void tui_clean(Tui *tui);
 
